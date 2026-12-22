@@ -1,0 +1,211 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkSphere | Workspace Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <div class="brand-icon">W</div>
+            <span>WorkSphere</span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="{{ url_for('add_task') }}" class="nav-link">
+                <span>＋</span> Create Task
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">WS</div>
+                <div>
+                    <strong>My Workspace</strong>
+                    <small>Personal account</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace / Dashboard</span>
+                <h1>Dashboard</h1>
+            </div>
+            <a href="{{ url_for('add_task') }}" class="primary-btn">
+                + Create New Task
+            </a>
+        </header>
+
+        <section class="welcome-section">
+            <div>
+                <span class="eyebrow">YOUR WORKSPACE</span>
+                <h2>Stay focused. Get things done.</h2>
+                <p>Organize your work and keep track of your progress.</p>
+            </div>
+            <div class="welcome-art">✦</div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Total Tasks</span>
+                    <div class="stat-icon purple">▦</div>
+                </div>
+                <h3>{{ stats.total }}</h3>
+                <p>All workspace tasks</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Pending</span>
+                    <div class="stat-icon orange">◷</div>
+                </div>
+                <h3>{{ stats.pending }}</h3>
+                <p>Waiting to be started</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>In Progress</span>
+                    <div class="stat-icon blue">↗</div>
+                </div>
+                <h3>{{ stats.progress }}</h3>
+                <p>Currently being worked on</p>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-top">
+                    <span>Completed</span>
+                    <div class="stat-icon green">✓</div>
+                </div>
+                <h3>{{ stats.completed }}</h3>
+                <p>Successfully finished</p>
+            </div>
+
+        </section>
+
+        <section class="tasks-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Recent Tasks</h2>
+                    <p>Manage and track your workspace activities.</p>
+                </div>
+                <a href="{{ url_for('add_task') }}" class="text-link">+ Add Task</a>
+            </div>
+
+            <form method="GET" action="{{ url_for('dashboard') }}" class="filter-bar">
+                <div class="search-box">
+                    <span>⌕</span>
+                    <input type="text" name="search"
+                           placeholder="Search tasks or categories..."
+                           value="{{ search }}">
+                </div>
+
+                <select name="status" onchange="this.form.submit()">
+                    <option value="All" {% if status_filter == 'All' %}selected{% endif %}>All Status</option>
+                    <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="In Progress" {% if status_filter == 'In Progress' %}selected{% endif %}>In Progress</option>
+                    <option value="Completed" {% if status_filter == 'Completed' %}selected{% endif %}>Completed</option>
+                </select>
+
+                <button type="submit" class="filter-btn">Search</button>
+            </form>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TASK NAME</th>
+                            <th>CATEGORY</th>
+                            <th>PRIORITY</th>
+                            <th>DUE DATE</th>
+                            <th>STATUS</th>
+                            <th>ACTION</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for task in tasks %}
+                        <tr>
+                            <td>
+                                <div class="task-name">{{ task.title }}</div>
+                                <div class="task-description">{{ task.description or 'No description' }}</div>
+                            </td>
+                            <td>{{ task.category }}</td>
+                            <td>
+                                <span class="priority {{ task.priority|lower }}">{{ task.priority }}</span>
+                            </td>
+                            <td>{{ task.due_date or '—' }}</td>
+                            <td>
+                                <span class="status {{ task.status|lower|replace(' ', '-') }}">
+                                    {{ task.status }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-group">
+                                    <a href="{{ url_for('edit_task', task_id=task.id) }}" class="action-btn edit-btn">Edit</a>
+                                    <form method="POST"
+                                          action="{{ url_for('delete_task', task_id=task.id) }}"
+                                          onsubmit="return confirm('Delete this task?');">
+                                        <button type="submit" class="action-btn delete-btn">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6">
+                                <div class="empty-state">
+                                    <div class="empty-icon">✦</div>
+                                    <h3>No tasks found</h3>
+                                    <p>Create your first task to get started.</p>
+                                    <a href="{{ url_for('add_task') }}" class="primary-btn">Create a Task</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="table-footer">
+                Showing {{ tasks|length }} task(s)
+            </div>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 WorkSphere. Organize your work. Achieve more.
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

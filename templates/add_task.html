@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkSphere | Create Task</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <div class="brand-icon">W</div>
+            <span>WorkSphere</span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="{{ url_for('add_task') }}" class="nav-link active">
+                <span>＋</span> Create Task
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">WS</div>
+                <div>
+                    <strong>My Workspace</strong>
+                    <small>Personal account</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace / Create Task</span>
+                <h1>Create New Task</h1>
+            </div>
+            <a href="{{ url_for('dashboard') }}" class="secondary-btn">
+                ← Back to Dashboard
+            </a>
+        </header>
+
+        <section class="form-intro">
+            <div class="form-intro-icon">✦</div>
+            <div>
+                <h2>Let's get something done.</h2>
+                <p>Add the details below to organize your next task.</p>
+            </div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="form-card">
+
+            <div class="form-card-heading">
+                <h2>Task Information</h2>
+                <p>Fields marked with * are required.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('add_task') }}" id="taskForm">
+
+                <div class="form-group">
+                    <label for="title">Task Title <span>*</span></label>
+                    <input type="text" id="title" name="title"
+                           placeholder="e.g. Complete website redesign"
+                           maxlength="120" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description"
+                              rows="4"
+                              placeholder="Describe what needs to be done..."></textarea>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="category">Category <span>*</span></label>
+                        <select id="category" name="category" required>
+                            <option value="">Select category</option>
+                            <option value="Development">Development</option>
+                            <option value="Design">Design</option>
+                            <option value="Marketing">Marketing</option>
+                            <option value="Research">Research</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select id="priority" name="priority">
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="status">Task Status</label>
+                        <select id="status" name="status">
+                            <option value="Pending" selected>Pending</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Completed">Completed</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="due_date">Due Date</label>
+                        <input type="date" id="due_date" name="due_date">
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('dashboard') }}" class="secondary-btn">Cancel</a>
+                    <button type="submit" class="primary-btn">Create Task →</button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 WorkSphere. Organize your work. Achieve more.
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

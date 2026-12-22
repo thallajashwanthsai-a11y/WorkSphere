@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WorkSphere | Edit Task</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <div class="brand-icon">W</div>
+            <span>WorkSphere</span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="nav-link">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="{{ url_for('add_task') }}" class="nav-link">
+                <span>＋</span> Create Task
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">WS</div>
+                <div>
+                    <strong>My Workspace</strong>
+                    <small>Personal account</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="breadcrumb">Workspace / Edit Task</span>
+                <h1>Edit Task</h1>
+            </div>
+            <a href="{{ url_for('dashboard') }}" class="secondary-btn">
+                ← Back to Dashboard
+            </a>
+        </header>
+
+        <section class="form-intro">
+            <div class="form-intro-icon">✎</div>
+            <div>
+                <h2>Update your task.</h2>
+                <p>Make changes to keep your workspace organized.</p>
+            </div>
+        </section>
+
+        <section class="form-card">
+
+            <div class="form-card-heading">
+                <h2>Task Information</h2>
+                <p>Update the details below.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('edit_task', task_id=task.id) }}">
+
+                <div class="form-group">
+                    <label for="title">Task Title <span>*</span></label>
+                    <input type="text" id="title" name="title"
+                           value="{{ task.title }}"
+                           maxlength="120" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description"
+                              rows="4">{{ task.description or '' }}</textarea>
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="category">Category <span>*</span></label>
+                        <select id="category" name="category" required>
+                            {% for item in ['Development', 'Design', 'Marketing', 'Research', 'Personal', 'Other'] %}
+                                <option value="{{ item }}" {% if task.category == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select id="priority" name="priority">
+                            {% for item in ['Low', 'Medium', 'High'] %}
+                                <option value="{{ item }}" {% if task.priority == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="status">Task Status</label>
+                        <select id="status" name="status">
+                            {% for item in ['Pending', 'In Progress', 'Completed'] %}
+                                <option value="{{ item }}" {% if task.status == item %}selected{% endif %}>
+                                    {{ item }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="due_date">Due Date</label>
+                        <input type="date" id="due_date" name="due_date"
+                               value="{{ task.due_date or '' }}">
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+                    <a href="{{ url_for('dashboard') }}" class="secondary-btn">Cancel</a>
+                    <button type="submit" class="primary-btn">Save Changes →</button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <footer class="footer">
+            © 2026 WorkSphere. Organize your work. Achieve more.
+        </footer>
+
+    </main>
+</div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
